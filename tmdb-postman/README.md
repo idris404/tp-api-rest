@@ -13,11 +13,9 @@ Importer `TMDB.postman_collection.json` dans Postman. Dans votre compte [TMDB](h
 
 La collection est documentée avec une description pour chaque dossier et chaque requête, et inclut des tests Postman. Le sujet utilise parfois « ID IMDb » alors que les routes de détail et de filmographie demandent un **ID TMDB**. Le détail du film contient aussi `imdb_id` si l'on souhaite observer cet identifiant.
 
-## Publier la documentation Postman
+## Documentation Postman publiée
 
-Dans Postman, ouvrir la collection, choisir **View documentation**, vérifier les descriptions et sélectionner **Publish**. La collection exportée est prête à être importée ; une URL publique Postman ne peut être obtenue qu'après publication depuis un compte Postman. Vérifier l'URL en navigation privée et l'ajouter ci-dessous :
-
-URL de documentation publique : à renseigner après publication.
+La collection a été importée dans Postman et sa documentation a été publiée le 10 décembre 2026 : [ouvrir la documentation publique](https://documenter.getpostman.com/view/41684500/2sBYPy1WPc). La page publique affiche les sept dossiers et leurs requêtes. Aucun environnement ni jeton TMDB n’a été publié. Pour vérifier les réponses réelles, renseigner `tmdb_read_token` dans un environnement privé et exécuter la collection.
 
 Les résultats TMDB changent avec le temps. La collection contient donc des tests et des calculs reproductibles, sans captures de données présentées comme des résultats actuels.
 
