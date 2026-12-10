@@ -1,0 +1,633 @@
+{
+  "info": {
+    "name": "TP TMDB - Utilisation d’une API",
+    "_postman_id": "d908cb47-63f7-447a-b118-c20e69d4ee59",
+    "description": "Collection documentée des exercices TMDB. Utiliser un API Read Access Token dans une variable d’environnement privée. Voir README.md pour l’ordre et la publication de la documentation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.themoviedb.org/3"
+    },
+    {
+      "key": "film_title",
+      "value": "Inception"
+    },
+    {
+      "key": "actor_name",
+      "value": "Leonardo DiCaprio"
+    },
+    {
+      "key": "movie_id",
+      "value": "27205"
+    },
+    {
+      "key": "person_id",
+      "value": "6193"
+    },
+    {
+      "key": "release_year",
+      "value": "2010"
+    },
+    {
+      "key": "min_vote",
+      "value": "7"
+    },
+    {
+      "key": "min_votes",
+      "value": "100"
+    },
+    {
+      "key": "film_limit",
+      "value": "10"
+    },
+    {
+      "key": "tmdb_read_token",
+      "value": "",
+      "type": "secret"
+    }
+  ],
+  "item": [
+    {
+      "name": "Exercice 1.1 - Recherche par titre",
+      "description": "La réponse contient results ; son premier ID est réutilisé par le détail.",
+      "item": [
+        {
+          "name": "Rechercher un film",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/search/movie?query={{film_title}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "search",
+                "movie"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "{{film_title}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Cherche un film par titre et enregistre son ID TMDB dans movie_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const films = pm.response.json().results || [];",
+                  "pm.test('Résultats au format tableau', function () { pm.expect(films).to.be.an('array'); });",
+                  "if (films.length) pm.collectionVariables.set('movie_id', films[0].id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exercice 1.2 - Filtres multiples",
+      "description": "La route discover applique trois critères et trie les résultats. Le nombre minimum de votes évite les moyennes peu représentatives.",
+      "item": [
+        {
+          "name": "Découvrir des films filtrés",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/discover/movie?primary_release_year={{release_year}}&vote_average.gte={{min_vote}}&vote_count.gte={{min_votes}}&sort_by=vote_average.desc&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "discover",
+                "movie"
+              ],
+              "query": [
+                {
+                  "key": "primary_release_year",
+                  "value": "{{release_year}}"
+                },
+                {
+                  "key": "vote_average.gte",
+                  "value": "{{min_vote}}"
+                },
+                {
+                  "key": "vote_count.gte",
+                  "value": "{{min_votes}}"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "vote_average.desc"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Filtre par année, note moyenne et nombre de votes."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exercice 2 - Détails du film",
+      "description": "L’énoncé alterne ID IMDb et ID TMDB. Cette route utilise l’ID TMDB fourni par la recherche ; le champ imdb_id est présent dans le détail.",
+      "item": [
+        {
+          "name": "Détails et acteurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/movie/{{movie_id}}?append_to_response=credits&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "{{movie_id}}"
+              ],
+              "query": [
+                {
+                  "key": "append_to_response",
+                  "value": "credits"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Titre, date, synopsis, note, popularité, imdb_id et credits.cast."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exercice 3 - Recherche acteur",
+      "description": "Recherche et enregistre son ID TMDB.",
+      "item": [
+        {
+          "name": "Rechercher une personne",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/search/person?query={{actor_name}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "search",
+                "person"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "{{actor_name}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Le premier résultat alimente person_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const personnes = pm.response.json().results || [];",
+                  "if (personnes.length) pm.collectionVariables.set('person_id', personnes[0].id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exercice 4 - Filmographie",
+      "description": "La route movie_credits donne la filmographie de la personne identifiée par son ID TMDB.",
+      "item": [
+        {
+          "name": "Crédits cinéma de la personne",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/person/{{person_id}}/movie_credits?language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "person",
+                "{{person_id}}",
+                "movie_credits"
+              ],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Les films joués sont dans cast ; ne pas confondre avec crew."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Filmographie cast présente', function () { pm.expect(pm.response.json().cast).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exercice 5 - Films populaires",
+      "description": "TMDB renvoie des pages de 20 films. Exécuter les deux requêtes pour réunir les 30 premiers, puis comparer titre, popularité et vote_average.",
+      "item": [
+        {
+          "name": "Populaires page 1 (1 à 20)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/movie/popular?language=fr-FR&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Enregistre les 20 premiers films populaires."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('popular_first_20', JSON.stringify(pm.response.json().results || []));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Populaires page 2 (21 à 30)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/movie/popular?language=fr-FR&page=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Réunit 20 + 10 films ; affiche les 30 titres dans la console Postman."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const debut = JSON.parse(pm.collectionVariables.get('popular_first_20') || '[]');",
+                  "const top30 = debut.concat((pm.response.json().results || []).slice(0, 10));",
+                  "pm.test('30 films réunis', function () { pm.expect(top30.length).to.equal(30); });",
+                  "console.table(top30.map((f, i) => ({rang: i + 1, titre: f.title, popularite: f.popularity, note_tmdb: f.vote_average})));",
+                  "pm.collectionVariables.set('popular_top30', JSON.stringify(top30));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exercice 6 - Comparaison des notes",
+      "description": "Exécuter ce dossier dans le Collection Runner. Il parcourt les 10 films les plus populaires de la filmographie de l’acteur, affiche leurs ID, interroge chaque détail et donne les trois meilleures notes TMDB. film_limit peut être modifié.",
+      "item": [
+        {
+          "name": "1. Chercher acteur",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/search/person?query={{actor_name}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "search",
+                "person"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "{{actor_name}}"
+                }
+              ]
+            },
+            "description": "Initialise person_id."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const personnes = pm.response.json().results || [];",
+                  "if (personnes.length) pm.collectionVariables.set('person_id', personnes[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Récupérer sa filmographie",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/person/{{person_id}}/movie_credits?language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "person",
+                "{{person_id}}",
+                "movie_credits"
+              ],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Sélectionne les films les plus populaires puis affiche leurs ID."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const limite = Number(pm.collectionVariables.get('film_limit')) || 10;",
+                  "const films = (pm.response.json().cast || []).filter(f => f.id).sort((a,b) => b.popularity - a.popularity).slice(0, limite);",
+                  "pm.collectionVariables.set('comparison_ids', JSON.stringify(films.map(f => f.id)));",
+                  "pm.collectionVariables.set('comparison_index', '0');",
+                  "pm.collectionVariables.set('comparison_results', '[]');",
+                  "console.log('IDs des films retenus :', films.map(f => f.id));",
+                  "if (films.length) { pm.collectionVariables.set('comparison_movie_id', String(films[0].id)); pm.execution.setNextRequest('3. Détail et classement'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Détail et classement",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tmdb_read_token}}",
+                "type": "text"
+              },
+              {
+                "key": "accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/movie/{{comparison_movie_id}}?language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "{{comparison_movie_id}}"
+              ],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Boucle sur les ID retenus ; compare vote_average et affiche les trois meilleures notes."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "const f = pm.response.json();",
+                  "const scores = JSON.parse(pm.collectionVariables.get('comparison_results') || '[]');",
+                  "scores.push({id: f.id, titre: f.title, note_tmdb: f.vote_average, popularite: f.popularity});",
+                  "pm.collectionVariables.set('comparison_results', JSON.stringify(scores));",
+                  "const ids = JSON.parse(pm.collectionVariables.get('comparison_ids') || '[]');",
+                  "const suivant = Number(pm.collectionVariables.get('comparison_index') || '0') + 1;",
+                  "pm.collectionVariables.set('comparison_index', String(suivant));",
+                  "if (suivant < ids.length) { pm.collectionVariables.set('comparison_movie_id', String(ids[suivant])); pm.execution.setNextRequest('3. Détail et classement'); }",
+                  "else { console.table(scores.sort((a,b) => b.note_tmdb - a.note_tmdb || b.popularite - a.popularite).slice(0,3)); pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
