@@ -17,6 +17,18 @@ La collection est documentée avec une description pour chaque dossier et chaque
 
 La collection a été importée dans Postman et sa documentation a été publiée le 10 décembre 2026 : [ouvrir la documentation publique](https://documenter.getpostman.com/view/41684500/2sBYPy1WPc). La page publique affiche les sept dossiers et leurs requêtes. Aucun environnement ni jeton TMDB n’a été publié. Pour vérifier les réponses réelles, renseigner `tmdb_read_token` dans un environnement privé et exécuter la collection.
 
-Les résultats TMDB changent avec le temps. La collection contient donc des tests et des calculs reproductibles, sans captures de données présentées comme des résultats actuels.
+## Résultats vérifiés le 10 décembre 2026
+
+La collection complète a été exécutée dans le Collection Runner avec l’agent local Postman : **22 tests réussis, 0 erreur**. Les sept premiers appels et les appels de comparaison ont tous répondu HTTP 200. L’exercice 5 a réuni **30 films** à partir des deux premières pages de `/movie/popular` ; le classement détaillé apparaît dans la console Postman.
+
+Pour l’exercice 6, l’acteur recherché était **Leonardo DiCaprio** (ID TMDB `6193`). Après sélection des dix films les plus populaires de sa filmographie et consultation de leurs fiches, les trois meilleures notes TMDB étaient :
+
+| Rang | Film | ID TMDB | Note TMDB |
+| ---: | --- | ---: | ---: |
+| 1 | Inception | 27205 | 8,373 |
+| 2 | Django Unchained | 68718 | 8,194 |
+| 3 | Shutter Island | 11324 | 8,194 |
+
+Les deux derniers films ont la même note ; la popularité TMDB les départage dans le script. Les résultats TMDB évoluent : relancer la collection pour obtenir un classement à jour. Le jeton utilisé pour cette vérification reste dans l’environnement privé et le coffre local Postman ; il n’est pas inclus dans le dépôt ni dans la documentation publique.
 
 Référence : [Documentation officielle TMDB](https://developer.themoviedb.org/docs/getting-started).

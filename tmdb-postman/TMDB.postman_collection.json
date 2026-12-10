@@ -454,7 +454,7 @@
                   "const debut = JSON.parse(pm.collectionVariables.get('popular_first_20') || '[]');",
                   "const top30 = debut.concat((pm.response.json().results || []).slice(0, 10));",
                   "pm.test('30 films réunis', function () { pm.expect(top30.length).to.equal(30); });",
-                  "console.table(top30.map((f, i) => ({rang: i + 1, titre: f.title, popularite: f.popularity, note_tmdb: f.vote_average})));",
+                  "console.log('Top 30 films :', JSON.stringify(top30.map((f, i) => ({rang: i + 1, titre: f.title, popularite: f.popularity, note_tmdb: f.vote_average})), null, 2));",
                   "pm.collectionVariables.set('popular_top30', JSON.stringify(top30));"
                 ]
               }
@@ -621,7 +621,7 @@
                   "const suivant = Number(pm.collectionVariables.get('comparison_index') || '0') + 1;",
                   "pm.collectionVariables.set('comparison_index', String(suivant));",
                   "if (suivant < ids.length) { pm.collectionVariables.set('comparison_movie_id', String(ids[suivant])); pm.execution.setNextRequest('3. Détail et classement'); }",
-                  "else { console.table(scores.sort((a,b) => b.note_tmdb - a.note_tmdb || b.popularite - a.popularite).slice(0,3)); pm.execution.setNextRequest(null); }"
+                  "else { console.log('Top 3 notes TMDB :', JSON.stringify(scores.sort((a,b) => b.note_tmdb - a.note_tmdb || b.popularite - a.popularite).slice(0,3), null, 2)); pm.execution.setNextRequest(null); }"
                 ]
               }
             }
